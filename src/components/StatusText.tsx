@@ -10,7 +10,9 @@ export function StatusText({ generator: g, ai }: Readonly<{ generator: ReadmeGen
       {g.status === "success" &&
         (ai.status === "loading"
           ? "AI is working on it. Free models can take up to a minute..."
-          : `Generated README for ${g.repoName}`)}
+          : g.refreshing
+            ? `Showing your last result for ${g.repoName}. Checking GitHub for updates...`
+            : `Generated README for ${g.repoName}`)}
     </p>
   );
 }

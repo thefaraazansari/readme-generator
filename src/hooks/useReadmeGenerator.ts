@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { parseGithubUrl } from "../utils/parseGithubUrl";
+import { cachedForAddress, repoKey, saveResult } from "../lib/resultCache";
+import { readRepoParam, writeRepoParam } from "../utils/repoParam";
 import {
   fetchFileContent,
   fetchFileTree,
@@ -23,13 +25,17 @@ export type Status = "initial" | "loading" | "error" | "success";
  * Pass a personal access token to raise the rate limit and read private repos.
  */
 export function useReadmeGenerator(token: GithubToken = "") {
-  const [repoUrl, setRepoUrl] = useState("");
-  const [status, setStatus] = useState<Status>("initial");
+  // A link like ?repo=owner/repo opens with that repository filled in. If this browser saved its last result,
+  // it is shown straight away and GitHub is checked again in the background (see the effect below).
+  const [cached] = useState(cachedForAddress);
+  const [repoUrl, setRepoUrl] = useState(readRepoParam);
+  const [status, setStatus] = useState<Status>(cached?.snapshot ? "success" : "initial");
   const [viewMode, setViewMode] = useState<ViewMode>("preview");
   const [errorMessage, setErrorMessage] = useState("");
-  const [generatedReadme, setGeneratedReadme] = useState("");
-  const [repoName, setRepoName] = useState("");
-  const [snapshot, setSnapshot] = useState<RepoSnapshot | null>(null);
+  const [generatedReadme, setGeneratedReadme] = useState(cached?.readme ?? "");
+  const [repoName, setRepoName] = useState(cached?.repoName ?? "");
+  const [snapshot, setSnapshot] = useState<RepoSnapshot | null>(cached?.snapshot ?? null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const updateRepoUrl = (value: string) => {
     setRepoUrl(value);
@@ -40,8 +46,11 @@ export function useReadmeGenerator(token: GithubToken = "") {
     }
   };
 
-  /** `url` lets a caller generate right after setting the URL, before state has updated. */
-  const handleGenerate = async (url: string = repoUrl) => {
+  /**
+   * `url` lets a caller generate right after setting the URL, before state has updated.
+   * `silent` refreshes behind a result that is already on screen: no loading state, and a failure keeps what is shown.
+   */
+  const handleGenerate = async (url: string = repoUrl, { silent = false }: { silent?: boolean } = {}) => {
     const result = parseGithubUrl(url);
 
     if (!result.success || !result.data) {
@@ -51,10 +60,16 @@ export function useReadmeGenerator(token: GithubToken = "") {
     }
 
     const { owner, repo } = result.data;
+    // Keep the address bar in step with what was generated, so a reload or a shared link shows the same result.
+    writeRepoParam(`${owner}/${repo}`);
 
-    setStatus("loading");
-    setErrorMessage("");
-    setGeneratedReadme("");
+    if (silent) {
+      setRefreshing(true);
+    } else {
+      setStatus("loading");
+      setErrorMessage("");
+      setGeneratedReadme("");
+    }
 
     try {
       // Metadata first, because the file tree needs the default branch.
@@ -91,18 +106,35 @@ export function useReadmeGenerator(token: GithubToken = "") {
 
       const readme = generateReadme({ metadata, techStack, packageInfo, tree });
 
-      setGeneratedReadme(readme);
+      const fresh: RepoSnapshot = { owner, repo, metadata, languages, tree };
+      // A refresh does not overwrite edits made to the saved README while GitHub was being checked.
+      setGeneratedReadme((current) => (silent && cached && current !== cached.readme ? current : readme));
       setRepoName(metadata.name);
-      setSnapshot({ owner, repo, metadata, languages, tree });
+      setSnapshot(fresh);
       setStatus("success");
+      saveResult(repoKey(owner, repo), { snapshot: fresh, readme, repoName: metadata.name });
     } catch (err) {
-      console.error("Generation failed:", err);
-      setStatus("error");
-      setErrorMessage(
-        err instanceof Error ? err.message : "Something went wrong.",
-      );
+      if (silent) {
+        console.warn("Background refresh failed; keeping the saved result:", err);
+      } else {
+        console.error("Generation failed:", err);
+        setStatus("error");
+        setErrorMessage(err instanceof Error ? err.message : "Something went wrong.");
+      }
+    } finally {
+      setRefreshing(false);
     }
   };
+
+  // Generate once on load when the address has ?repo= (quietly, if a saved result is already showing).
+  // Deferred so the state updates run in a callback, and guarded so React's dev double-run does not fetch twice.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStarted.current || !repoUrl) return;
+    autoStarted.current = true;
+    queueMicrotask(() => void handleGenerate(repoUrl, { silent: Boolean(cached?.snapshot) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return {
     repoUrl,
@@ -115,6 +147,7 @@ export function useReadmeGenerator(token: GithubToken = "") {
     setGeneratedReadme,
     repoName,
     snapshot,
+    refreshing,
     handleGenerate,
   };
 }

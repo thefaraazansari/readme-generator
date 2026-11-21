@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { buildPrompt, pickKeyFiles, type AiKind, type RepoContext, type RepoSnapshot } from "../lib/ai/buildPrompt";
+import { cachedForAddress, fingerprint, repoKey, saveResult } from "../lib/resultCache";
 import { streamAi } from "../services/ai";
 import { fetchExistingReadme, fetchFileContent, type GithubToken } from "../services/github";
 
@@ -10,18 +11,23 @@ export type AiStatus = "idle" | "loading" | "done" | "error";
  * own Gemini key; without one the shared Worker is used.
  */
 export function useRepoAi(snapshot: RepoSnapshot | null, token: GithubToken, apiKey: string) {
-  const [summary, setSummary] = useState("");
+  const [cached] = useState(cachedForAddress);
+  const [summary, setSummary] = useState(cached?.summary?.text ?? "");
+  // The repo state the saved summary was written for; the summary is only redone when this changes.
+  const [summaryFp, setSummaryFp] = useState(cached?.summary?.fingerprint ?? "");
   const [status, setStatus] = useState<AiStatus>("idle");
   const [error, setError] = useState("");
   const [kind, setKind] = useState<AiKind>("summary"); // what the latest run was for
   const abort = useRef<AbortController | null>(null);
   const cache = useRef<{ snapshot: RepoSnapshot; context: RepoContext } | null>(null);
 
-  // A new repo makes the old summary stale.
-  const [summaryFor, setSummaryFor] = useState<RepoSnapshot | null>(null);
-  if (summaryFor !== snapshot) {
-    setSummaryFor(snapshot);
+  // A different repo makes the old summary stale. A refresh of the same repo does not.
+  const key = snapshot ? repoKey(snapshot.owner, snapshot.repo) : null;
+  const [summaryKey, setSummaryKey] = useState<string | null>(cached?.snapshot ? cached.key : null);
+  if (summaryKey !== key) {
+    setSummaryKey(key);
     setSummary("");
+    setSummaryFp("");
     setStatus("idle");
     setError("");
   }
@@ -44,7 +50,7 @@ export function useRepoAi(snapshot: RepoSnapshot | null, token: GithubToken, api
   };
 
   const run = async (kind: AiKind, sink: (text: string) => void) => {
-    if (!snapshot || snapshot.metadata.isPrivate) return;
+    if (!snapshot || snapshot.metadata.isPrivate) return false;
     abort.current?.abort();
     const controller = new AbortController();
     abort.current = controller;
@@ -56,22 +62,36 @@ export function useRepoAi(snapshot: RepoSnapshot | null, token: GithubToken, api
       const context = await loadContext(snapshot);
       await streamAi(buildPrompt(kind, context), { apiKey, signal: controller.signal, onText: sink });
       setStatus("done");
+      return true;
     } catch (err) {
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted) return false;
       setStatus("error");
       setError(err instanceof Error ? err.message : "Something went wrong.");
+      return false;
     }
   };
 
-  const generateSummary = () => {
+  const generateSummary = async () => {
     setSummary(""); // so the loader shows again on regenerate
-    return run("summary", setSummary);
+    let last = "";
+    const ok = await run("summary", (text) => {
+      last = text;
+      setSummary(text);
+    });
+    if (ok && last && snapshot && key) {
+      const fp = fingerprint(snapshot);
+      setSummaryFp(fp);
+      saveResult(key, { summary: { text: last, fingerprint: fp } });
+    }
   };
 
-  // The summary starts by itself whenever a new repo has been generated.
+  // The summary starts by itself when a repo is generated, unless the one on screen is still up to date
+  // (a reload of a saved result, or the same repo generated again): that saves a request to the free AI quota.
   useEffect(() => {
+    if (!snapshot) return;
+    if (summary && summaryFp === fingerprint(snapshot)) return;
     // Deferred so the state updates happen in a callback, not in the effect body.
-    if (snapshot) queueMicrotask(() => void generateSummary());
+    queueMicrotask(() => void generateSummary());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snapshot]);
 

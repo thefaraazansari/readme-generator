@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type Theme = "light" | "dark";
 
@@ -20,7 +20,14 @@ export function useTheme() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
+  const fadeTimer = useRef<number | undefined>(undefined);
+
   const setTheme = (next: Theme) => {
+    // Let colours fade for a moment instead of snapping (the .theme-fade rule is in index.css).
+    const root = document.documentElement;
+    root.classList.add("theme-fade");
+    window.clearTimeout(fadeTimer.current);
+    fadeTimer.current = window.setTimeout(() => root.classList.remove("theme-fade"), 600);
     setThemeState(next);
     try {
       localStorage.setItem(STORAGE_KEY, next);

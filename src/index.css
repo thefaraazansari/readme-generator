@@ -119,3 +119,73 @@
     outline: 2px solid var(--color-link);
   }
 }
+
+/*
+ * Theme switch: the colours fade instead of snapping. Registering the colour variables as real <color>s lets the
+ * browser animate them, so the page root fades them once and everything that uses them follows in step (fading
+ * each element on its own made text lag behind its parent). useTheme puts .theme-fade on <html> for a moment
+ * after a switch. Skipped for people who ask for reduced motion; browsers without @property just switch instantly.
+ */
+@property --color-paper { syntax: "<color>"; inherits: true; initial-value: #f5f7f6; }
+@property --color-sheet { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #0e1a13; }
+@property --color-body { syntax: "<color>"; inherits: true; initial-value: #24332a; }
+@property --color-muted { syntax: "<color>"; inherits: true; initial-value: #4a5a50; }
+@property --color-faint { syntax: "<color>"; inherits: true; initial-value: #5f6e65; }
+@property --color-line { syntax: "<color>"; inherits: true; initial-value: #dfe4e1; }
+@property --color-skeleton { syntax: "<color>"; inherits: true; initial-value: #eef1ef; }
+@property --color-rule { syntax: "<color>"; inherits: true; initial-value: #0e1a13; }
+@property --color-primary { syntax: "<color>"; inherits: true; initial-value: #216e39; }
+@property --color-primary-hover { syntax: "<color>"; inherits: true; initial-value: #1a5a2e; }
+@property --color-on-primary { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --color-link { syntax: "<color>"; inherits: true; initial-value: #216e39; }
+@property --color-disabled { syntax: "<color>"; inherits: true; initial-value: #b8c4bd; }
+@property --color-on-disabled { syntax: "<color>"; inherits: true; initial-value: #3d4a42; }
+@property --color-error { syntax: "<color>"; inherits: true; initial-value: #b42318; }
+@property --color-code { syntax: "<color>"; inherits: true; initial-value: #eef1ef; }
+@property --color-pre { syntax: "<color>"; inherits: true; initial-value: #0e1a13; }
+@property --color-on-pre { syntax: "<color>"; inherits: true; initial-value: #e6efe9; }
+@property --color-marker { syntax: "<color>"; inherits: true; initial-value: #30a14e; }
+@property --color-level-0 { syntax: "<color>"; inherits: true; initial-value: #e2e6e3; }
+@property --color-level-1 { syntax: "<color>"; inherits: true; initial-value: #9be9a8; }
+@property --color-level-2 { syntax: "<color>"; inherits: true; initial-value: #40c463; }
+@property --color-level-3 { syntax: "<color>"; inherits: true; initial-value: #30a14e; }
+@property --color-level-4 { syntax: "<color>"; inherits: true; initial-value: #216e39; }
+@property --color-selection { syntax: "<color>"; inherits: true; initial-value: #9be9a8; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-fade {
+    transition:
+      --color-paper 350ms ease,
+      --color-sheet 350ms ease,
+      --color-ink 350ms ease,
+      --color-body 350ms ease,
+      --color-muted 350ms ease,
+      --color-faint 350ms ease,
+      --color-line 350ms ease,
+      --color-skeleton 350ms ease,
+      --color-rule 350ms ease,
+      --color-primary 350ms ease,
+      --color-primary-hover 350ms ease,
+      --color-on-primary 350ms ease,
+      --color-link 350ms ease,
+      --color-disabled 350ms ease,
+      --color-on-disabled 350ms ease,
+      --color-error 350ms ease,
+      --color-code 350ms ease,
+      --color-pre 350ms ease,
+      --color-on-pre 350ms ease,
+      --color-marker 350ms ease,
+      --color-level-0 350ms ease,
+      --color-level-1 350ms ease,
+      --color-level-2 350ms ease,
+      --color-level-3 350ms ease,
+      --color-level-4 350ms ease,
+      --color-selection 350ms ease;
+  }
+  /* The contribution grid cells have their own colour transition (with staggered delays). During a theme switch the
+     page-wide fade already animates them, so a second layer of easing would only make them lag. */
+  html.theme-fade [aria-hidden="true"].grid > span {
+    transition: none !important;
+  }
+}
