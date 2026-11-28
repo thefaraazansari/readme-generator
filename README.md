@@ -20,35 +20,6 @@ Paste a GitHub repository URL and get a ready-to-use README, an AI-written summa
   </tr>
 </table>
 
-## Link Previews
-
-Share the live link and chat apps show a preview card built from the Open Graph tags in `index.html`, with `public/og-image-v4.png` as the image. These are mockups of how it looks on small and large screens.
-
-<table>
-  <tr>
-    <td align="center">
-      <img src="public/previews/share-whatsapp-mobile.png" alt="WhatsApp link preview on a phone" width="220"><br>
-      💬 WhatsApp · Small screen
-    </td>
-    <td width="40"></td>
-    <td align="center">
-      <img src="public/previews/share-whatsapp-desktop.png" alt="WhatsApp link preview on a large screen" width="420"><br>
-      💬 WhatsApp · Big screen
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="public/previews/share-teams-mobile.png" alt="Microsoft Teams link preview on a phone" width="220"><br>
-      👥 Teams · Small screen
-    </td>
-    <td width="40"></td>
-    <td align="center">
-      <img src="public/previews/share-teams-desktop.png" alt="Microsoft Teams link preview on a large screen" width="420"><br>
-      👥 Teams · Big screen
-    </td>
-  </tr>
-</table>
-
 ## Tech Stack
 
 ![Stack](https://skillicons.dev/icons?i=react,ts,vite,tailwind,cloudflare)
