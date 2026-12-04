@@ -8,28 +8,37 @@
  * graph in each theme.
  */
 @theme {
+  /* Letter spacing follows size: small text opens up a little, large text tightens. */
+  --text-xs--letter-spacing: 0.01em;
+  --text-sm--letter-spacing: 0.003em;
+  --text-lg--letter-spacing: -0.006em;
+  --text-xl--letter-spacing: -0.01em;
+  --text-2xl--letter-spacing: -0.016em;
+  --text-2xl--line-height: 1.25;
+
   --font-display: "Hubot Sans", system-ui, sans-serif;
   --font-readme: "Space Mono", ui-monospace, Menlo, monospace;
 
   --color-paper: #f5f7f6;
   --color-sheet: #ffffff;
-  --color-ink: #0e1a13;
-  --color-body: #24332a;
-  --color-muted: #4a5a50;
-  --color-faint: #5f6e65;
+  --color-thumb: #ffffff;
+  --color-ink: #1d1d1f;
+  --color-body: #333336;
+  --color-muted: #515154;
+  --color-faint: #6e6e73;
   --color-line: #dfe4e1;
   --color-skeleton: #eef1ef;
-  --color-rule: #0e1a13;
+  --color-rule: #86868b;
   --color-primary: #216e39;
   --color-primary-hover: #1a5a2e;
   --color-on-primary: #ffffff;
   --color-link: #216e39;
-  --color-disabled: #b8c4bd;
-  --color-on-disabled: #3d4a42;
-  --color-error: #b42318;
-  --color-code: #eef1ef;
-  --color-pre: #0e1a13;
-  --color-on-pre: #e6efe9;
+  --color-disabled: #d2d2d7;
+  --color-on-disabled: #515154;
+  --color-error: #c40012;
+  --color-code: #f0f0f2;
+  --color-pre: #1d1d1f;
+  --color-on-pre: #f5f5f7;
   --color-marker: #30a14e;
   --color-level-0: #e2e6e3;
   --color-level-1: #9be9a8;
@@ -39,17 +48,27 @@
   /* Text selection: the lightest graph green here (12:1 with ink), a mid green in dark mode. */
   --color-selection: #9be9a8;
 
-  --shadow-sheet: 0 1px 0 #dfe4e1, 0 24px 48px -32px rgb(14 26 19 / 0.35);
+  /* Built from variables: Tailwind copies this value into the utility, so only the variables can follow the theme. */
+  --shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px var(--shadow-drop, rgb(0 0 0 / 0.14));
 
   --animate-cell-fill: cell-fill 1.4s ease-in-out infinite;
 
   @keyframes cell-fill {
     0%,
     100% {
-      background: var(--color-level-0);
+      opacity: 0;
     }
     50% {
-      background: var(--cell-color);
+      opacity: 1;
+    }
+  }
+
+  /* Results arrive with a short cross-fade (opacity only, so it is kept under reduced motion). */
+  --animate-fade-in: fade-in 200ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
     }
   }
 }
@@ -62,20 +81,21 @@
   color-scheme: dark;
   --color-paper: #0f1512;
   --color-sheet: #161e19;
-  --color-ink: #e3ebe6;
-  --color-body: #c9d5ce;
-  --color-muted: #a3b3a9;
-  --color-faint: #8c9c92;
+  --color-thumb: #3a493f;
+  --color-ink: #f5f5f7;
+  --color-body: #d1d1d6;
+  --color-muted: #aeaeb2;
+  --color-faint: #98989d;
   --color-line: #2a352e;
   --color-skeleton: #1f2a23;
-  --color-rule: #e3ebe6;
+  --color-rule: #8e8e93;
   --color-primary: #2ea043;
   --color-primary-hover: #3fb950;
   --color-on-primary: #04110a;
   --color-link: #56d364;
-  --color-disabled: #2a352e;
-  --color-on-disabled: #9aaaa0;
-  --color-error: #ff8182;
+  --color-disabled: #2c2c2e;
+  --color-on-disabled: #98989d;
+  --color-error: #ff6961;
   --color-code: #1f2a23;
   --color-pre: #0b100d;
   --color-on-pre: #d6e2da;
@@ -86,7 +106,18 @@
   --color-level-3: #26a641;
   --color-level-4: #39d353;
   --color-selection: #006d32;
-  --shadow-sheet: 0 1px 0 #2a352e, 0 24px 48px -32px rgb(0 0 0 / 0.8);
+  --shadow-drop: rgb(0 0 0 / 0.8);
+  --glass-edge: rgb(255 255 255 / 0.12);
+}
+
+/* People who ask for more contrast get clearly visible borders. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-line: #6e6e73;
+  }
+  :root[data-theme="dark"] {
+    --color-line: #98989d;
+  }
 }
 
 @layer base {
@@ -121,6 +152,146 @@
 }
 
 /*
+ * Loading wave on a contribution cell: a coloured layer fades in and out over the empty cell, so no frame
+ * repaints a background. With reduced motion the cell just sits at the lightest green.
+ */
+@utility cell-wave {
+  background: var(--color-level-1);
+  @media (prefers-reduced-motion: no-preference) {
+    position: relative;
+    background: var(--color-level-0);
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--cell-color);
+      opacity: 0;
+      animation: var(--animate-cell-fill);
+      animation-delay: inherit;
+    }
+  }
+}
+
+/* Liquid glass for floating controls: blurred backdrop, bright top edge, soft shadow. Solid for reduced
+   transparency or more contrast. `&&` lets it win over the background of the control it is added to. */
+@utility glass {
+  && {
+    background: color-mix(in srgb, var(--color-sheet) 55%, transparent);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge, rgb(255 255 255 / 0.8)),
+      0 10px 28px -14px var(--shadow-drop, rgb(14 26 19 / 0.3));
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    && {
+      background: var(--color-sheet);
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* Two-option segmented control: equal columns, and one thumb that slides under the chosen option. No second
+   blur on the thumb, so glass is never stacked on glass. */
+@utility segmented {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9999px;
+  background: var(--color-skeleton);
+  font-weight: 600;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc(50% - 3px);
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--color-thumb) 85%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge, rgb(255 255 255 / 0.8)),
+      0 2px 6px rgb(0 0 0 / 0.14);
+  }
+  &:has(> :last-child:is([aria-checked="true"], [aria-selected="true"]))::before {
+    transform: translateX(calc(100% + 2px));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      transition: transform 350ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+}
+@utility segment-on {
+  color: var(--color-ink);
+}
+
+/* Tinted pill: the secondary button. */
+@utility pill {
+  min-height: --spacing(11);
+  border-radius: 9999px;
+  background: var(--color-skeleton);
+  padding-inline: --spacing(4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-link);
+  outline-offset: 2px;
+  &:focus-visible {
+    outline: 2px solid var(--color-link);
+  }
+  &:hover:not(:disabled) {
+    background: var(--color-line);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--color-faint);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale 100ms ease-out;
+    &:active:not(:disabled) {
+      scale: 0.97;
+    }
+  }
+}
+
+/* An optional section in a rounded card. Opens smoothly where the browser can animate it; elsewhere it just opens. */
+@utility disclosure {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-2xl);
+  background: var(--color-sheet);
+  padding-inline: --spacing(4);
+  interpolate-size: allow-keywords;
+  @media (prefers-reduced-motion: no-preference) {
+    &::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 300ms cubic-bezier(0.32, 0.72, 0, 1),
+        content-visibility 300ms allow-discrete;
+    }
+    &[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+/* Press feedback: buttons dip as soon as the pointer goes down. */
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale 100ms ease-out;
+    &:active:not(:disabled) {
+      scale: 0.97;
+    }
+  }
+}
+
+/*
  * Theme switch: the colours fade instead of snapping. Registering the colour variables as real <color>s lets the
  * browser animate them, so the page root fades them once and everything that uses them follows in step (fading
  * each element on its own made text lag behind its parent). useTheme puts .theme-fade on <html> for a moment
@@ -128,23 +299,24 @@
  */
 @property --color-paper { syntax: "<color>"; inherits: true; initial-value: #f5f7f6; }
 @property --color-sheet { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
-@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #0e1a13; }
-@property --color-body { syntax: "<color>"; inherits: true; initial-value: #24332a; }
-@property --color-muted { syntax: "<color>"; inherits: true; initial-value: #4a5a50; }
-@property --color-faint { syntax: "<color>"; inherits: true; initial-value: #5f6e65; }
+@property --color-thumb { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #1d1d1f; }
+@property --color-body { syntax: "<color>"; inherits: true; initial-value: #333336; }
+@property --color-muted { syntax: "<color>"; inherits: true; initial-value: #515154; }
+@property --color-faint { syntax: "<color>"; inherits: true; initial-value: #6e6e73; }
 @property --color-line { syntax: "<color>"; inherits: true; initial-value: #dfe4e1; }
 @property --color-skeleton { syntax: "<color>"; inherits: true; initial-value: #eef1ef; }
-@property --color-rule { syntax: "<color>"; inherits: true; initial-value: #0e1a13; }
+@property --color-rule { syntax: "<color>"; inherits: true; initial-value: #86868b; }
 @property --color-primary { syntax: "<color>"; inherits: true; initial-value: #216e39; }
 @property --color-primary-hover { syntax: "<color>"; inherits: true; initial-value: #1a5a2e; }
 @property --color-on-primary { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
 @property --color-link { syntax: "<color>"; inherits: true; initial-value: #216e39; }
-@property --color-disabled { syntax: "<color>"; inherits: true; initial-value: #b8c4bd; }
-@property --color-on-disabled { syntax: "<color>"; inherits: true; initial-value: #3d4a42; }
-@property --color-error { syntax: "<color>"; inherits: true; initial-value: #b42318; }
-@property --color-code { syntax: "<color>"; inherits: true; initial-value: #eef1ef; }
-@property --color-pre { syntax: "<color>"; inherits: true; initial-value: #0e1a13; }
-@property --color-on-pre { syntax: "<color>"; inherits: true; initial-value: #e6efe9; }
+@property --color-disabled { syntax: "<color>"; inherits: true; initial-value: #d2d2d7; }
+@property --color-on-disabled { syntax: "<color>"; inherits: true; initial-value: #515154; }
+@property --color-error { syntax: "<color>"; inherits: true; initial-value: #c40012; }
+@property --color-code { syntax: "<color>"; inherits: true; initial-value: #f0f0f2; }
+@property --color-pre { syntax: "<color>"; inherits: true; initial-value: #1d1d1f; }
+@property --color-on-pre { syntax: "<color>"; inherits: true; initial-value: #f5f5f7; }
 @property --color-marker { syntax: "<color>"; inherits: true; initial-value: #30a14e; }
 @property --color-level-0 { syntax: "<color>"; inherits: true; initial-value: #e2e6e3; }
 @property --color-level-1 { syntax: "<color>"; inherits: true; initial-value: #9be9a8; }
@@ -158,6 +330,7 @@
     transition:
       --color-paper 350ms ease,
       --color-sheet 350ms ease,
+      --color-thumb 350ms ease,
       --color-ink 350ms ease,
       --color-body 350ms ease,
       --color-muted 350ms ease,

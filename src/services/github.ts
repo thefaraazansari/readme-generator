@@ -1,3 +1,5 @@
+import { loadGithub, saveGithub } from "../lib/cache";
+
 const GITHUB_API_BASE = "https://api.github.com";
 
 /**
@@ -56,12 +58,16 @@ function errorFor(response: Response, token: GithubToken): Error {
 /**
  * GET a GitHub API path. Returns null for 404 when `allowNotFound` is set
  * (a missing file is an expected outcome); throws a readable error otherwise.
+ * An answer saved within the last hour is returned without a request.
  */
 async function githubGet<T>(
   path: string,
   token: GithubToken,
   { allowNotFound = false } = {},
 ): Promise<T | null> {
+  const saved = loadGithub(path);
+  if (saved && (saved.body !== null || allowNotFound)) return saved.body as T | null;
+
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
@@ -70,10 +76,16 @@ async function githubGet<T>(
 
   const response = await fetch(`${GITHUB_API_BASE}${path}`, { headers });
 
-  if (response.status === 404 && allowNotFound) return null;
+  if (response.status === 404 && allowNotFound) {
+    saveGithub(path, null);
+    return null;
+  }
   if (!response.ok) throw errorFor(response, token);
 
-  return response.json() as Promise<T>;
+  const body = (await response.json()) as T;
+  // Only a full answer is kept: 202 means GitHub is still computing it.
+  if (response.status === 200) saveGithub(path, body);
+  return body;
 }
 
 /** Decode GitHub's base64 file content as UTF-8 (atob alone garbles non-ASCII). */
@@ -199,22 +211,19 @@ export async function fetchFileTree(
   repo: string,
   defaultBranch: string,
   token: GithubToken = "",
-): Promise<FileTreeEntry[]> {
+): Promise<{ tree: FileTreeEntry[]; truncated: boolean }> {
   const data = await githubGet<TreeResponse>(
-    `/repos/${owner}/${repo}/git/trees/${defaultBranch}?recursive=1`,
+    `/repos/${owner}/${repo}/git/trees/${encodeURIComponent(defaultBranch)}?recursive=1`,
     token,
   );
 
-  if (data?.truncated) {
-    console.warn(
-      "File tree was truncated by GitHub (repo too large) — results may be incomplete.",
-    );
-  }
-
-  return (data?.tree ?? []).map((item) => ({
-    path: item.path,
-    type: item.type === "tree" ? "tree" : "blob",
-  }));
+  return {
+    tree: (data?.tree ?? []).map((item) => ({
+      path: item.path,
+      type: item.type === "tree" ? "tree" : "blob",
+    })),
+    truncated: data?.truncated ?? false,
+  };
 }
 
 // -------------------------
@@ -256,7 +265,7 @@ export async function fetchFileContent(
   token: GithubToken = "",
 ): Promise<string | null> {
   const data = await githubGet<{ content?: string }>(
-    `/repos/${owner}/${repo}/contents/${path}`,
+    `/repos/${owner}/${repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}`,
     token,
     { allowNotFound: true },
   );

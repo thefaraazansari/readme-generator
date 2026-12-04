@@ -22,9 +22,9 @@ export function parseGithubUrl(input: string): ParsedResult {
 
   // Check if the input looks like a GitHub URL
   const githubUrlPattern =
-    /^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)\/([a-zA-Z0-9._-]+?)(?:\.git)?(?:\/.*)?$/;
+    /^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)\/([a-zA-Z0-9._-]+?)(?:\.git)?(?:[/?#].*)?$/;
 
-  const match = new RegExp(githubUrlPattern).exec(trimmed);
+  const match = githubUrlPattern.exec(trimmed);
 
   // If the input doesn't look like a GitHub URL
   if (!match) {
@@ -36,14 +36,6 @@ export function parseGithubUrl(input: string): ParsedResult {
 
   // Segregate the owner and repo
   const [, owner, repo] = match;
-
-  // If the owner or repo is missing
-  if (!owner || !repo) {
-    return {
-      success: false,
-      error: "Couldn't find both an owner and repository name in that URL.",
-    };
-  }
 
   // Return the owner and repo
   return {

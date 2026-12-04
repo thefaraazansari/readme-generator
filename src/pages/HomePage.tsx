@@ -6,6 +6,7 @@ import { RepoForm } from "../components/RepoForm";
 import { StatusText } from "../components/StatusText";
 import { ThemeSwitch } from "../components/ThemeSwitch";
 import { TokenField } from "../components/TokenField";
+import { ResultSkeleton } from "../components/ResultSkeleton";
 import { RepoFacts } from "../components/RepoFacts";
 import { SummaryBlock } from "../components/SummaryBlock";
 import type { CommitActivity } from "../hooks/useCommitActivity";
@@ -63,25 +64,27 @@ export function HomePage({ tokenState, generator, ai, versions, activity, commit
       />
 
       <main className="relative mx-auto flex max-w-310 flex-col gap-12 px-4 pt-6 sm:px-8 lg:gap-16">
-        <div className="-mb-4 flex items-center justify-end lg:-mb-12">
+        {/* Sticky on desktop only: on narrower screens it would cover the README toolbar. */}
+        <div className="pointer-events-none -mb-4 flex items-center justify-end lg:sticky lg:top-3 lg:z-20 lg:-mb-12">
           <ThemeSwitch theme={theme} onChange={setTheme} />
         </div>
 
-        <div className="flex flex-col gap-10">
-          {/* lg:max-w keeps the width the file-tree illustration used to take (300px + 40px gap), so the heading wraps to two lines as before. */}
-          <h1 className="text-balance font-extrabold text-[clamp(3rem,8.5vw,7.5rem)] leading-[0.86] tracking-[-0.045em] lg:max-w-[calc(100%-21.25rem)]">
-            README Generator
-          </h1>
-
-          <div className="flex flex-col gap-8">
-            <p className="text-lg text-muted leading-relaxed">
+        <div className="flex flex-col items-center gap-14 lg:pt-6">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <h1 className="text-balance font-semibold text-[clamp(2.75rem,7vw,5rem)] leading-[1.05] tracking-[-0.02em] sm:tracking-[-0.028em]">
+              README Generator
+            </h1>
+            <p className="text-balance text-muted text-xl leading-relaxed lg:whitespace-nowrap">
               Paste a GitHub repository URL to generate a README and an overall AI summary of the repo.
             </p>
-            <div className="flex max-w-3xl flex-col gap-5">
-              <RepoForm generator={generator} />
-              {generator.status !== "success" && generator.status !== "loading" && (
-                <ExampleRepos generator={generator} />
-              )}
+          </div>
+
+          <div className="flex w-full max-w-2xl flex-col gap-3">
+            <RepoForm generator={generator} />
+            {generator.status !== "success" && generator.status !== "loading" && (
+              <ExampleRepos generator={generator} />
+            )}
+            <div className="mt-5">
               <TokenField
                 tokenState={tokenState}
                 disabled={generator.status === "loading"}
@@ -90,8 +93,7 @@ export function HomePage({ tokenState, generator, ai, versions, activity, commit
           </div>
         </div>
 
-        {/* A little closer to the form than the default section gap. */}
-        <div className="-mt-3 flex flex-col gap-3 lg:-mt-4">
+        <div id="results" className="flex scroll-mt-20 flex-col gap-3">
           <ContributionGrid status={generator.status} weeks={weeks} activity={activity} />
           <StatusText generator={generator} ai={ai} />
           {generator.status === "success" && (
@@ -99,17 +101,21 @@ export function HomePage({ tokenState, generator, ai, versions, activity, commit
           )}
         </div>
 
+        {generator.status === "loading" && <ResultSkeleton />}
+
         {generator.status === "success" && (
-          <SummaryBlock ai={ai} geminiKey={geminiKey} setGeminiKey={setGeminiKey} wide />
+          <div className="animate-fade-in">
+            <SummaryBlock ai={ai} geminiKey={geminiKey} setGeminiKey={setGeminiKey} />
+          </div>
         )}
 
-        {/* Nothing below the grid until there is a result. Row 1 is the README heading and buttons, row 2 the cards, so the README card and the stats card start on the same line. On small screens the repo info comes before the README. */}
+        {/* On desktop the repo column is pushed down by the README toolbar's height, so both cards start on the same line. On small screens the repo info comes before the README. */}
         {generator.status === "success" && generator.snapshot && (
-          <div className="grid gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-0">
+          <div className="grid animate-fade-in gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)] xl:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:gap-x-8">
             {/* First in the page order so keyboard order matches the phone layout; on desktop the grid places it on the right. */}
-            <div className="flex min-w-0 flex-col gap-8 lg:col-start-2 lg:row-start-2">
+            <div className="flex min-w-0 flex-col gap-8 lg:col-start-2 lg:row-start-1 lg:mt-18">
               <RepoFacts snapshot={generator.snapshot} />
-              <div className="[@media(min-width:1024px)_and_(min-height:720px)]:sticky [@media(min-width:1024px)_and_(min-height:720px)]:top-10">
+              <div className="[@media(min-width:1024px)_and_(min-height:760px)]:sticky [@media(min-width:1024px)_and_(min-height:760px)]:top-20">
                 <RepoCommits commits={visibleCommits} />
               </div>
             </div>

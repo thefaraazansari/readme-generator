@@ -1,3 +1,4 @@
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { layoutCommits, type LayoutEdge } from "../lib/graph/layoutCommits";
 import type { RecentCommit } from "../services/github";
 
@@ -33,6 +34,8 @@ function edgePath(e: LayoutEdge, rowY: (row: number) => number) {
 }
 
 export function RepoCommits({ commits }: Readonly<{ commits: RecentCommit[] }>) {
+  // A narrower drawing on the smallest phones, so shrinking it to fit does not make the text tiny.
+  const width = useMediaQuery("(min-width: 375px)") ? 400 : 300;
   if (commits.length === 0) return null;
 
   const { lanes, edges, laneCount } = layoutCommits(commits);
@@ -42,7 +45,7 @@ export function RepoCommits({ commits }: Readonly<{ commits: RecentCommit[] }>) 
   const readmeY = TOP + n * GAP;
   const height = readmeY + 20;
   const labelX = Math.max(47, laneX(laneCount - 1) + 27);
-  const maxMessage = Math.floor((400 - labelX - 7 * CHAR_WIDTH - 8) / CHAR_WIDTH) - 1;
+  const maxMessage = Math.floor((width - labelX - 7 * CHAR_WIDTH - 8) / CHAR_WIDTH) - 1;
   const summary = [...commits]
     .reverse()
     .map((c) => `${c.sha.slice(0, 7)} ${c.message}${c.parents.length > 1 ? " (merge)" : ""}`)
@@ -52,8 +55,8 @@ export function RepoCommits({ commits }: Readonly<{ commits: RecentCommit[] }>) 
     <figure className="flex flex-col gap-3">
       <figcaption className="text-faint text-xs">Latest commits</figcaption>
       <svg
-        viewBox={`0 0 400 ${height}`}
-        className="h-auto w-full font-readme"
+        viewBox={`0 0 ${width} ${height}`}
+        className="h-auto w-full max-w-100 font-readme"
         fill="none"
         strokeLinecap="round"
         role="img"

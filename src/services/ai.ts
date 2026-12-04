@@ -12,7 +12,7 @@ function errorFor(status: number, ownKey: boolean): Error {
     return new Error(
       ownKey
         ? "Gemini is busy or your key's free quota is used up. Try again in a minute."
-        : "The shared free AI quota is used up or busy. Add your own free Gemini key in the AI Summary tab, or try again later.",
+        : "The shared free AI quota is used up or busy. Add your own key under \"Use your own Gemini key\" below the summary, or try again later.",
     );
   }
   if (ownKey && (status === 400 || status === 401 || status === 403)) {

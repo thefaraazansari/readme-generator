@@ -21,7 +21,7 @@ export function RepoFacts({ snapshot }: Readonly<{ snapshot: RepoSnapshot }>) {
   const segments = total > 0 ? parts.map((p, i) => ({ ...p, pct: rounded[i], width: (p.raw / total) * 100 })) : [];
 
   return (
-    <aside aria-labelledby="facts-title" className="flex flex-col gap-6 rounded-md border border-line bg-sheet p-5">
+    <aside aria-labelledby="facts-title" className="flex flex-col gap-6 rounded-2xl border border-line bg-sheet p-6 shadow-sheet">
       <div className="flex flex-col gap-1.5">
         <h2 id="facts-title" className="break-words font-semibold text-lg">
           {m.fullName}
@@ -64,6 +64,11 @@ export function RepoFacts({ snapshot }: Readonly<{ snapshot: RepoSnapshot }>) {
         </div>
       )}
 
+      {snapshot.truncated && (
+        <p className="border-line border-t pt-4 text-muted text-sm leading-6">
+          This repository is too large for GitHub to list every file, so the README and AI answers may miss some.
+        </p>
+      )}
     </aside>
   );
 }

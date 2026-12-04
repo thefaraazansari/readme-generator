@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { RepoSnapshot } from "../lib/ai/buildPrompt";
-import { cachedForAddress, repoKey, saveResult } from "../lib/resultCache";
+import { cachedForAddress, repoKey, saveResult } from "../lib/cache";
 import { fetchRecentCommits, type GithubToken, type RecentCommit } from "../services/github";
 
 /** The repo's latest commits, loaded in the background so the README never waits for them. */

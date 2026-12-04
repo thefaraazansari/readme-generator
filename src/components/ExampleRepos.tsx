@@ -1,4 +1,5 @@
 import type { ReadmeGenerator } from "../hooks/useReadmeGenerator";
+import { scrollToResults } from "../utils/scrollToResults";
 
 const EXAMPLES = ["sindresorhus/is-plain-obj", "expressjs/express", "vitejs/vite"];
 
@@ -15,9 +16,9 @@ export function ExampleRepos({ generator: g }: Readonly<{ generator: ReadmeGener
           onClick={() => {
             const url = `https://github.com/${repo}`;
             g.updateRepoUrl(url);
-            void g.handleGenerate(url);
+            void g.handleGenerate(url).then(scrollToResults);
           }}
-          className="focus-ring h-9 rounded-full border border-line px-3.5 font-readme text-body text-xs hover:border-ink hover:text-ink disabled:opacity-60"
+          className="focus-ring press min-h-11 rounded-full border border-line bg-sheet px-3.5 font-readme text-body text-xs hover:border-ink hover:text-ink disabled:opacity-60"
         >
           {repo}
         </button>

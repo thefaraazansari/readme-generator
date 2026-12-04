@@ -5,3 +5,12 @@ compatibility_date = "2026-11-01"
 [vars]
 # Origins only (no path). Second one is the local dev server.
 ALLOWED_ORIGINS = "https://thefaraazansari.github.io,http://localhost:5173,http://localhost:5174,http://localhost:5175"
+
+# At most 10 AI requests a minute from one address. Needs Wrangler 4.36 or later.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60

@@ -6,6 +6,8 @@ export interface RepoSnapshot {
   metadata: RepoMetadata;
   languages: LanguageBreakdown[];
   tree: FileTreeEntry[];
+  /** GitHub cut the file tree short because the repository is very large. */
+  truncated?: boolean;
 }
 
 export interface RepoContext extends RepoSnapshot {
@@ -13,7 +15,7 @@ export interface RepoContext extends RepoSnapshot {
   files: { path: string; content: string }[];
 }
 
-const IGNORED = /(^|\/)(node_modules|dist|build|\.git|\.next|vendor|__pycache__)(\/|$)|(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|\.DS_Store)$/;
+const IGNORED = /(^|\/)(node_modules|dist|build|\.git|\.next|vendor|__pycache__)(\/|$)|(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|\.DS_Store)$/;
 const MAX_TREE_LINES = 250;
 const MAX_FILE_CHARS = 4000;
 const MAX_README_CHARS = 8000;

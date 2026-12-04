@@ -2,6 +2,7 @@
 export interface Env {
   GEMINI_API_KEY: string;
   ALLOWED_ORIGINS: string; // comma-separated
+  RATE_LIMITER: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 // Tried in order; moves on when a model is missing, rate limited or overloaded.
@@ -24,6 +25,12 @@ export default {
     if (!allowed) {
       return new Response("Forbidden", { status: 403, headers: cors });
     }
+
+    // The Origin header is easy to fake outside a browser, so each address also gets a request allowance.
+    // shortcut: the limit is approximate and per Cloudflare location, and an attacker can switch addresses;
+    // add Turnstile or a Durable Object counter if the quota is still being drained.
+    const { success } = await env.RATE_LIMITER.limit({ key: request.headers.get("CF-Connecting-IP") ?? "unknown" });
+    if (!success) return new Response("Too many requests", { status: 429, headers: cors });
 
     const { prompt } = (await request.json().catch(() => ({}))) as { prompt?: string };
     if (!prompt || prompt.length > MAX_PROMPT_CHARS) {

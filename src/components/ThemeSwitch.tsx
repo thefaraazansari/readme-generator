@@ -17,7 +17,7 @@ export function ThemeSwitch({
       role="radiogroup"
       aria-label="Color theme"
       onKeyDown={onKeyDown}
-      className="inline-flex gap-1 rounded-full border border-line bg-sheet p-1 text-sm"
+      className="segmented glass pointer-events-auto text-sm"
     >
       {OPTIONS.map((option) => (
         <button
@@ -25,9 +25,9 @@ export function ThemeSwitch({
           type="button"
           {...itemProps(option)}
           onClick={() => onChange(option)}
-          className={`focus-ring flex h-9 items-center gap-1.5 rounded-full px-3 capitalize ${
+          className={`focus-ring press flex min-h-10 items-center justify-center gap-1.5 rounded-full px-3 capitalize ${
             theme === option
-              ? "bg-ink font-semibold text-paper"
+              ? "segment-on"
               : "text-muted hover:text-ink"
           }`}
         >

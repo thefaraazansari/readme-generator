@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { RepoSnapshot } from "../lib/ai/buildPrompt";
-import { cachedForAddress, repoKey, saveResult } from "../lib/resultCache";
+import { cachedForAddress, repoKey, saveResult } from "../lib/cache";
 import { fetchCommitActivity, type CommitWeek, type GithubToken } from "../services/github";
 
 export interface CommitActivity {

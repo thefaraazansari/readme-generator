@@ -14,8 +14,8 @@ export function TokenField({
   const [visible, setVisible] = useState(false);
 
   return (
-    <details className="group">
-      <summary className="focus-ring inline-flex cursor-pointer list-none items-center gap-2 rounded-sm text-muted text-sm hover:text-ink [&::-webkit-details-marker]:hidden">
+    <details className="group disclosure bg-skeleton/60 in-data-[theme=dark]:border-line/60 in-data-[theme=dark]:bg-skeleton/20">
+      <summary className="focus-ring inline-flex cursor-pointer list-none items-center gap-2 rounded-sm py-3 text-faint text-xs [&::-webkit-details-marker]:hidden">
         <svg
           viewBox="0 0 16 16"
           width="12"
@@ -28,13 +28,13 @@ export function TokenField({
         </svg>
         GitHub access token (optional)
         {t.token && (
-          <span className="rounded-full bg-level-1 px-2 py-0.5 font-semibold text-ink text-xs">
+          <span className="rounded-full bg-skeleton px-2 py-0.5 font-semibold text-ink text-xs">
             Added
           </span>
         )}
       </summary>
 
-      <div className="mt-4 flex max-w-xl flex-col gap-3">
+      <div className="flex max-w-xl flex-col gap-3 pt-1 pb-4">
         <p className="text-muted text-sm leading-relaxed">
           Raises GitHub&apos;s limit from 60 to 5,000 requests an hour, and lets
           you generate READMEs for private repositories the token can read.
@@ -43,7 +43,7 @@ export function TokenField({
         <label htmlFor="github-token" className="font-semibold text-sm">
           Personal Access Token
         </label>
-        <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <input
             id="github-token"
             type={visible ? "text" : "password"}
@@ -54,15 +54,15 @@ export function TokenField({
             placeholder="github_pat_..."
             disabled={disabled}
             aria-describedby="github-token-help"
-            className="rounded-sm h-11 min-w-0 flex-1 basis-64 border-rule border-b-2 bg-transparent font-readme text-ink text-sm placeholder:text-faint focus:border-link focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-link disabled:text-muted"
+            className="h-11 min-w-0 flex-1 basis-64 rounded-xl border border-line bg-sheet px-4 font-readme text-ink text-sm pointer-coarse:text-base placeholder:text-faint focus:border-link focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-link disabled:text-muted"
           />
-          <div className="flex gap-4">
+          <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setVisible((v) => !v)}
               aria-pressed={visible}
               disabled={!t.token}
-              className="focus-ring min-h-11 text-sm underline underline-offset-4 disabled:cursor-not-allowed disabled:text-faint disabled:no-underline"
+              className="pill"
             >
               {visible ? "Hide" : "Show"}
             </button>
@@ -70,7 +70,7 @@ export function TokenField({
               type="button"
               onClick={t.clearToken}
               disabled={!t.token}
-              className="focus-ring min-h-11 text-sm underline underline-offset-4 disabled:cursor-not-allowed disabled:text-faint disabled:no-underline"
+              className="pill"
             >
               Clear
             </button>

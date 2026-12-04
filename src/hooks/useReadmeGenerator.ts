@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { parseGithubUrl } from "../utils/parseGithubUrl";
-import { cachedForAddress, repoKey, saveResult } from "../lib/resultCache";
+import { cachedForAddress, repoKey, saveResult } from "../lib/cache";
 import { readRepoParam, writeRepoParam } from "../utils/repoParam";
 import {
   fetchFileContent,
@@ -37,6 +37,8 @@ export function useReadmeGenerator(token: GithubToken = "") {
   const [snapshot, setSnapshot] = useState<RepoSnapshot | null>(cached?.snapshot ?? null);
   const [refreshing, setRefreshing] = useState(false);
 
+  const latestRun = useRef(0);
+
   const updateRepoUrl = (value: string) => {
     setRepoUrl(value);
     // Clear a stale error once the person starts correcting the URL.
@@ -51,21 +53,22 @@ export function useReadmeGenerator(token: GithubToken = "") {
    * `silent` refreshes behind a result that is already on screen: no loading state, and a failure keeps what is shown.
    */
   const handleGenerate = async (url: string = repoUrl, { silent = false }: { silent?: boolean } = {}) => {
+    // Only the newest run may touch the page: a slow background refresh must not replace a later result.
+    const run = ++latestRun.current;
+    setRefreshing(silent);
     const result = parseGithubUrl(url);
 
     if (!result.success || !result.data) {
       setStatus("error");
       setErrorMessage(result.error ?? "Invalid URL.");
-      return;
+      return false;
     }
 
     const { owner, repo } = result.data;
     // Keep the address bar in step with what was generated, so a reload or a shared link shows the same result.
     writeRepoParam(`${owner}/${repo}`);
 
-    if (silent) {
-      setRefreshing(true);
-    } else {
+    if (!silent) {
       setStatus("loading");
       setErrorMessage("");
       setGeneratedReadme("");
@@ -76,7 +79,7 @@ export function useReadmeGenerator(token: GithubToken = "") {
       const metadata = await fetchRepoMetadata(owner, repo, token);
 
       // These two don't depend on each other, so fetch them in parallel.
-      const [languages, tree] = await Promise.all([
+      const [languages, { tree, truncated }] = await Promise.all([
         fetchLanguages(owner, repo, token),
         fetchFileTree(owner, repo, metadata.defaultBranch, token),
       ]);
@@ -105,15 +108,18 @@ export function useReadmeGenerator(token: GithubToken = "") {
       );
 
       const readme = generateReadme({ metadata, techStack, packageInfo, tree });
+      if (run !== latestRun.current) return false;
 
-      const fresh: RepoSnapshot = { owner, repo, metadata, languages, tree };
+      const fresh: RepoSnapshot = { owner, repo, metadata, languages, tree, truncated };
       // A refresh does not overwrite edits made to the saved README while GitHub was being checked.
       setGeneratedReadme((current) => (silent && cached && current !== cached.readme ? current : readme));
       setRepoName(metadata.name);
       setSnapshot(fresh);
       setStatus("success");
       saveResult(repoKey(owner, repo), { snapshot: fresh, readme, repoName: metadata.name });
+      return true;
     } catch (err) {
+      if (run !== latestRun.current) return false;
       if (silent) {
         console.warn("Background refresh failed; keeping the saved result:", err);
       } else {
@@ -121,8 +127,9 @@ export function useReadmeGenerator(token: GithubToken = "") {
         setStatus("error");
         setErrorMessage(err instanceof Error ? err.message : "Something went wrong.");
       }
+      return false;
     } finally {
-      setRefreshing(false);
+      if (run === latestRun.current) setRefreshing(false);
     }
   };
 

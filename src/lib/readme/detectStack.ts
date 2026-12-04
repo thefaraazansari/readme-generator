@@ -88,9 +88,10 @@ export function parsePackageJson(rawContent: string): NodePackageInfo | null {
 
 export type PackageManager = "npm" | "yarn" | "pnpm" | "bun" | "unknown";
 
-export const LOCKFILE_MAP: { fileName: string; manager: PackageManager }[] = [
+const LOCKFILE_MAP: { fileName: string; manager: PackageManager }[] = [
   { fileName: "pnpm-lock.yaml", manager: "pnpm" },
   { fileName: "yarn.lock", manager: "yarn" },
+  { fileName: "bun.lock", manager: "bun" },
   { fileName: "bun.lockb", manager: "bun" },
   { fileName: "package-lock.json", manager: "npm" },
 ];
@@ -139,8 +140,6 @@ export function installCommandFor(manager: PackageManager): string {
       return "yarn";
     case "bun":
       return "bun install";
-    case "npm":
-      return "npm install";
     default:
       return "npm install";
   }
