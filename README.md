@@ -7,8 +7,12 @@
 **Paste a GitHub repo URL. Get a ready-to-use README and an AI summary in seconds.**
 
 [![Deploy](https://github.com/thefaraazansari/readme-generator/actions/workflows/deploy.yml/badge.svg)](https://github.com/thefaraazansari/readme-generator/actions/workflows/deploy.yml)
-[![Live Demo](https://img.shields.io/badge/demo-live-2ea043)](https://thefaraazansari.github.io/readme-generator/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06b6d4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Vitest](https://img.shields.io/badge/Vitest-5-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev)
+[![ESLint](https://img.shields.io/badge/ESLint-10-4b32c3?logo=eslint&logoColor=white)](https://eslint.org)
 
 ### [🚀 Live Demo](https://thefaraazansari.github.io/readme-generator/)
 
