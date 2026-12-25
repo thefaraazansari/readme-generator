@@ -143,6 +143,15 @@
   }
 }
 
+/* Hairline figures in the page's colours. The kernel styles with :where(), so these win. */
+[data-hairline] {
+  --hl-plate: var(--color-sheet);
+  --hl-lo: var(--color-line);
+  --hl-mid: color-mix(in srgb, var(--color-rule) 55%, var(--color-paper));
+  --hl-edge: var(--color-rule);
+  --hl-hi: var(--color-marker);
+}
+
 /* Visible keyboard focus in the theme's link colour. */
 @utility focus-ring {
   outline-offset: 2px;

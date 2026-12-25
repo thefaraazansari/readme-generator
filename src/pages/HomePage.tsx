@@ -1,4 +1,6 @@
 import { ContributionGrid } from "../components/ContributionGrid";
+import { HairlineFigure } from "../components/hairline/HairlineFigure";
+import mountFiles from "../components/hairline/files.js";
 import { ExampleRepos } from "../components/ExampleRepos";
 import { RepoCommits } from "../components/RepoCommits";
 import { ReadmeSheet } from "../components/ReadmeSheet";
@@ -69,27 +71,36 @@ export function HomePage({ tokenState, generator, ai, versions, activity, commit
           <ThemeSwitch theme={theme} onChange={setTheme} />
         </div>
 
-        <div className="flex flex-col items-center gap-14 lg:pt-6">
+        <div className="flex flex-col items-center gap-12 lg:pt-6">
           <div className="flex flex-col items-center gap-4 text-center">
-            <h1 className="text-balance font-semibold text-[clamp(2.75rem,7vw,5rem)] leading-[1.05] tracking-[-0.02em] sm:tracking-[-0.028em]">
-              README Generator
+            <h1 className="text-balance font-semibold text-[clamp(2.5rem,4.5vw,4rem)] leading-[1.05] tracking-[-0.02em] sm:tracking-[-0.028em]">
+              Turn a GitHub repo into a README
             </h1>
             <p className="text-balance text-muted text-xl leading-relaxed lg:whitespace-nowrap">
               Paste a GitHub repository URL to generate a README and an overall AI summary of the repo.
             </p>
           </div>
 
-          <div className="flex w-full max-w-2xl flex-col gap-3">
-            <RepoForm generator={generator} />
-            {generator.status !== "success" && generator.status !== "loading" && (
-              <ExampleRepos generator={generator} />
-            )}
-            <div className="mt-5">
-              <TokenField
-                tokenState={tokenState}
-                disabled={generator.status === "loading"}
-              />
+          {/* A card with the file tray beside the form on wide screens; just the form below that. */}
+          <div className="flex w-full justify-center xl:items-center xl:justify-between xl:rounded-[20px] xl:border xl:border-line xl:bg-sheet xl:p-12">
+            <div className="flex w-full max-w-2xl flex-col gap-3">
+              <RepoForm generator={generator} />
+              {generator.status !== "success" && generator.status !== "loading" && (
+                <ExampleRepos generator={generator} />
+              )}
+              <div className="mt-5">
+                <TokenField
+                  tokenState={tokenState}
+                  disabled={generator.status === "loading"}
+                />
+              </div>
             </div>
+            <HairlineFigure
+              mount={mountFiles}
+              value={40}
+              label="A tray of the repository's files"
+              className="-my-12 hidden w-96 shrink-0 xl:block"
+            />
           </div>
         </div>
 

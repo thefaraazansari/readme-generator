@@ -34,7 +34,7 @@ Writing a good README by hand is slow, and a bare repo page tells you little abo
 <table>
   <tr>
     <td align="center">
-      <img src="docs/previews/dark-1-summary.png" alt="Repo URL, commit activity and AI summary" width="420"><br>
+      <img src="docs/previews/dark-1-summary.png" alt="Repo URL form with file tray, commit activity and AI summary" width="420"><br>
       🔗 Paste a repo · AI summary
     </td>
     <td width="40"></td>
@@ -52,6 +52,7 @@ Writing a good README by hand is slow, and a bare repo page tells you little abo
 | Role | Tech |
 | --- | --- |
 | UI | React 19, Tailwind CSS 4, react-markdown |
+| Illustration | Interactive file tray (wide screens), drawn with the [Hairline](https://lucasmarkes.com/lab/hairline) engine (`src/components/hairline/`) |
 | AI | Gemini, called through a Cloudflare Worker (`worker/`) |
 | Tooling | TypeScript, Vite, ESLint |
 
