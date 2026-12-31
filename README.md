@@ -1,3 +1,4 @@
+
 <div align="center">
 
 <img src="public/favicon.svg" alt="" width="72">
@@ -14,9 +15,9 @@
 [![Vitest](https://img.shields.io/badge/Vitest-5-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev)
 [![ESLint](https://img.shields.io/badge/ESLint-10-4b32c3?logo=eslint&logoColor=white)](https://eslint.org)
 
-### [🚀 Live Demo](https://thefaraazansari.github.io/readme-generator/) · [🎬 Watch the video](docs/previews/readme-generator.mp4)
+### [🚀 Live Demo](https://thefaraazansari.github.io/readme-generator/)
 
-<img src="docs/previews/demo.gif" alt="Entering a repo URL, generating, and reading the AI summary and README" width="800">
+https://github.com/user-attachments/assets/90130a01-9091-4575-a88f-c93a1737aac4
 
 </div>
 
@@ -52,8 +53,8 @@ Writing a good README by hand is slow, and a bare repo page tells you little abo
 | Role | Tech |
 | --- | --- |
 | UI | React 19, Tailwind CSS 4, react-markdown |
-| Illustration | Interactive file tray (wide screens), drawn with the [Hairline](https://lucasmarkes.com/lab/hairline) engine (`src/components/hairline/`) |
-| AI | Gemini, called through a Cloudflare Worker (`worker/`) |
+| Illustration | Interactive file tray (wide screens), drawn with the [Hairline](https://lucasmarkes.com/lab/hairline) engine |
+| AI | Gemini, called through a Cloudflare Worker |
 | Tooling | TypeScript, Vite, ESLint |
 
 ## How It Works
