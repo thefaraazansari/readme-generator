@@ -12,9 +12,9 @@ export function ResultSkeleton() {
         <div className="h-8 w-32 rounded-sm bg-skeleton" />
         <Lines widths={["w-full", "w-11/12", "w-3/5"]} />
       </div>
-      <div className="grid gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)] xl:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:gap-x-8">
-        <div className="h-64 rounded-2xl border border-line bg-sheet lg:col-start-2 lg:row-start-1 lg:mt-18" />
-        <div className="flex flex-col lg:col-start-1 lg:row-start-1">
+      <div className="grid gap-y-12 lg:grid-cols-12 lg:gap-x-6">
+        <div className="h-64 rounded-2xl border border-line bg-sheet lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:mt-18" />
+        <div className="flex flex-col lg:col-span-8 lg:col-start-1 lg:row-start-1">
           <div className="flex min-h-11 items-center pb-4 sm:min-h-18">
             <div className="h-4 w-24 rounded-sm bg-skeleton" />
           </div>

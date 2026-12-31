@@ -67,7 +67,7 @@ export function ReadmeSheet({
   return (
     <section
       aria-labelledby="readme-title"
-      className="flex min-w-0 flex-col lg:col-start-1 lg:row-start-1"
+      className="flex min-w-0 flex-col lg:col-span-8 lg:col-start-1 lg:row-start-1"
     >
       {/* From sm up the toolbar floats as a glass capsule while the README scrolls under it. */}
       <div className="pb-4 sm:sticky sm:top-0 sm:z-10 sm:-mt-3 sm:pt-3 sm:pb-3">

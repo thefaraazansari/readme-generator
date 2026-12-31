@@ -82,8 +82,8 @@ export function HomePage({ tokenState, generator, ai, versions, activity, commit
           </div>
 
           {/* A card with the file tray beside the form on wide screens; just the form below that. */}
-          <div className="flex w-full justify-center xl:items-center xl:justify-between xl:rounded-[20px] xl:border xl:border-line xl:bg-sheet xl:p-12">
-            <div className="flex w-full max-w-2xl flex-col gap-3">
+          <div className="grid w-full lg:grid-cols-12 lg:gap-x-6 xl:items-center xl:rounded-[20px] xl:border xl:border-line xl:bg-sheet xl:p-12">
+            <div className="flex w-full max-w-2xl flex-col gap-3 justify-self-center lg:col-span-8 lg:col-start-3 lg:max-w-none xl:col-start-1">
               <RepoForm generator={generator} />
               {generator.status !== "success" && generator.status !== "loading" && (
                 <ExampleRepos generator={generator} />
@@ -99,7 +99,7 @@ export function HomePage({ tokenState, generator, ai, versions, activity, commit
               mount={mountFiles}
               value={40}
               label="A tray of the repository's files"
-              className="-my-12 hidden w-96 shrink-0 xl:block"
+              className="-my-12 hidden w-full xl:col-span-4 xl:block"
             />
           </div>
         </div>
@@ -122,9 +122,9 @@ export function HomePage({ tokenState, generator, ai, versions, activity, commit
 
         {/* On desktop the repo column is pushed down by the README toolbar's height, so both cards start on the same line. On small screens the repo info comes before the README. */}
         {generator.status === "success" && generator.snapshot && (
-          <div className="grid animate-fade-in gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)] xl:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:gap-x-8">
+          <div className="grid animate-fade-in gap-y-12 lg:grid-cols-12 lg:gap-x-6">
             {/* First in the page order so keyboard order matches the phone layout; on desktop the grid places it on the right. */}
-            <div className="flex min-w-0 flex-col gap-8 lg:col-start-2 lg:row-start-1 lg:mt-18">
+            <div className="flex min-w-0 flex-col gap-8 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:mt-18">
               <RepoFacts snapshot={generator.snapshot} />
               <div className="[@media(min-width:1024px)_and_(min-height:760px)]:sticky [@media(min-width:1024px)_and_(min-height:760px)]:top-20">
                 <RepoCommits commits={visibleCommits} />

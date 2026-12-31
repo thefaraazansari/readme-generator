@@ -14,7 +14,7 @@
 [![Vitest](https://img.shields.io/badge/Vitest-5-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev)
 [![ESLint](https://img.shields.io/badge/ESLint-10-4b32c3?logo=eslint&logoColor=white)](https://eslint.org)
 
-### [🚀 Live Demo](https://thefaraazansari.github.io/readme-generator/)
+### [🚀 Live Demo](https://thefaraazansari.github.io/readme-generator/) · [🎬 Watch the video](docs/previews/readme-generator.mp4)
 
 <img src="docs/previews/demo.gif" alt="Entering a repo URL, generating, and reading the AI summary and README" width="800">
 
@@ -58,24 +58,9 @@ Writing a good README by hand is slow, and a bare repo page tells you little abo
 
 ## How It Works
 
-From pasting a repo to reading the result.
-
-```mermaid
-flowchart TD
-    url([Enter a GitHub repo URL]) --> cache{"Saved in localStorage<br/>and still fresh?"}
-    cache -- Yes --> saved[Use the saved data]
-    cache -- No --> github["Call the GitHub API<br/>repo info, languages, files, commits"]
-    github -- save --> saved
-    saved --> page[Show the README, stats and commits]
-    page --> aicache{Saved AI answer?}
-    aicache -- Yes --> out([Show the AI summary or README])
-    aicache -- No --> key{Own Gemini key?}
-    key -- Yes --> gemini[Gemini API]
-    key -- No --> worker[Cloudflare Worker] --> gemini
-    gemini -- save --> out
-```
-
 The AI summary starts by itself; the AI README is written on request. Private repos are never cached or sent to AI.
+
+<img src="docs/architecture-dark.png" alt="Architecture: GitHub Pages serves the React app. The browser calls the GitHub REST API, builds the README and caches results in localStorage. AI prompts go through a Cloudflare Worker to the Gemini API, or directly with your own key. GitHub Actions deploys the site and the Worker is deployed with wrangler." width="800">
 
 What is saved in the browser:
 
